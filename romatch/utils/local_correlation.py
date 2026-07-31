@@ -1,6 +1,55 @@
 from typing import Literal
+import sys
+import warnings
 import torch
 import torch.nn.functional as F
+
+
+def resolve_use_custom_corr(use_custom_corr: bool) -> bool:
+    """
+    Decide whether the fused local-correlation kernel can actually be used here,
+    warning with the reason when a caller asked for it and it is unavailable.
+
+    Three things can rule it out. The kernel is Linux-only; it lives in the
+    separate `fused-local-corr` distribution, which is an optional extra, so a
+    Linux user who installed romatch without that extra has no `local_corr`
+    module to import; and even when installed it is a compiled extension linked
+    against the CUDA runtime, so it fails to load on a machine without CUDA
+    libraries (`ImportError: libcudart.so.12: cannot open shared object file`).
+    Checking only the platform (as this code used to) lets the last two through,
+    and they surface as an ImportError four frames down inside the matcher, at
+    match time rather than at construction.
+
+    Args:
+        use_custom_corr (bool):
+            Whether the caller wants the fused kernel.
+
+    Returns:
+        (bool):
+            ``use_custom_corr``, downgraded to ``False`` if it is unavailable.
+    """
+    if not use_custom_corr:
+        return False
+    if sys.platform != "linux":
+        warnings.warn(
+            "Local correlation is only supported on Linux; setting use_custom_corr to False."
+        )
+        return False
+    try:
+        import local_corr  # noqa: F401
+    except ImportError as e:
+        ## The reason matters and the two cases need different fixes: not
+        ## installed (add the extra) vs installed but unloadable (missing CUDA
+        ## runtime). Reporting only "not installed" sends people the wrong way.
+        warnings.warn(
+            f"The fused local correlation kernel could not be loaded, so "
+            f"use_custom_corr is being set to False. Reason: {e}. It is provided "
+            f"by the 'fused-local-corr' extra (pip install "
+            f"romatch_roicat[fused-local-corr]) and requires x86_64 Linux with "
+            f"the CUDA runtime libraries available."
+        )
+        return False
+    return True
 
 
 def local_corr_wrapper(

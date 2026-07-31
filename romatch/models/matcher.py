@@ -1,6 +1,5 @@
 import os
 import math
-import sys
 import numpy as np
 import torch
 import torch.nn as nn
@@ -10,7 +9,7 @@ from warnings import warn
 from PIL import Image
 
 from romatch.utils import get_tuple_transform_ops
-from romatch.utils.local_correlation import local_correlation
+from romatch.utils.local_correlation import local_correlation, resolve_use_custom_corr
 from romatch.utils.utils import (
     check_rgb,
     cls_to_flow_refine,
@@ -47,9 +46,7 @@ class ConvRefiner(nn.Module):
         use_custom_corr=False,
     ):
         super().__init__()
-        if sys.platform != "linux":
-            warn("Local correlation is not supported on non-Linux platforms, setting use_custom_corr to False")
-            use_custom_corr = False
+        use_custom_corr = resolve_use_custom_corr(use_custom_corr)
         self.bn_momentum = bn_momentum
         self.block1 = self.create_block(
             in_dim,

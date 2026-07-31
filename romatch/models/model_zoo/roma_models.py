@@ -1,4 +1,3 @@
-import sys
 import warnings
 from functools import partial
 
@@ -7,6 +6,7 @@ import torch.nn as nn
 from loguru import logger
 
 from romatch.models.encoders import CNNandDinov2
+from romatch.utils.local_correlation import resolve_use_custom_corr
 from romatch.models.matcher import (
     GP,
     ConvRefiner,
@@ -57,9 +57,7 @@ def roma_model_pad(
     refiner_channels= [1384, 1144, 576, 144, 24],
     **kwargs,
 ):
-    if sys.platform != "linux":
-        use_custom_corr = False
-        warnings.warn("Local correlation is not supported on non-Linux platforms, setting use_custom_corr to False")
+    use_custom_corr = resolve_use_custom_corr(use_custom_corr)
     if isinstance(resolution, int):
         resolution = (resolution, resolution)
     if isinstance(upsample_res, int):
@@ -75,9 +73,6 @@ def roma_model_pad(
         f"Using coarse resolution {resolution}, and upsample res {upsample_res}"
     )
 
-    if sys.platform != "linux":
-        use_custom_corr = False
-        warnings.warn("Local correlation is not supported on non-Linux platforms, setting use_custom_corr to False")
     warnings.filterwarnings(
         "ignore", category=UserWarning, message="TypedStorage is deprecated"
     )
@@ -238,9 +233,7 @@ def roma_model(
     attenuate_cert = True,
     **kwargs,
 ):
-    if sys.platform != "linux":
-        use_custom_corr = False
-        warnings.warn("Local correlation is not supported on non-Linux platforms, setting use_custom_corr to False")
+    use_custom_corr = resolve_use_custom_corr(use_custom_corr)
     if isinstance(resolution, int):
         resolution = (resolution, resolution)
     if isinstance(upsample_res, int):
@@ -256,9 +249,6 @@ def roma_model(
         f"Using coarse resolution {resolution}, and upsample res {upsample_res}"
     )
 
-    if sys.platform != "linux":
-        use_custom_corr = False
-        warnings.warn("Local correlation is not supported on non-Linux platforms, setting use_custom_corr to False")
     warnings.filterwarnings(
         "ignore", category=UserWarning, message="TypedStorage is deprecated"
     )

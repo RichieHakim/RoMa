@@ -7,25 +7,39 @@ authors = [
     { name = "Johan Edstedt", email = "johan.edstedt@liu.se" }
 ]
 requires-python = ">=3.9"
+## What `import romatch` and matching actually need. Measured by blocking each
+## candidate module and importing the package; see PR description.
+## `kornia` is kept here even though the import succeeds without it, because
+## romatch/utils/ calls into it during matching.
 dependencies = [
-    "albumentations",
     "einops",
-    "h5py",
     "kornia",
     "loguru",
-    "matplotlib",
-    "opencv-python",
-    "poselib>=2.0.4",
-    "timm",
+    "numpy",
+    "opencv-contrib-python-headless",
+    "Pillow",
     "torch>=2.5.1",
     "torchvision",
     "tqdm",
-    "wandb",
 ]
 
 [project.optional-dependencies]
 fused-local-corr = [
-    "fused-local-corr>=0.2.2 ; sys_platform == 'linux'",
+    "fused-local-corr>=0.2.2 ; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+## Training, dataset loading, and the benchmarks under romatch/benchmarks/.
+## Not needed to run a matcher.
+train = [
+    "h5py",
+    "matplotlib",
+    "poselib>=2.0.4",
+    "wandb",
+]
+
+## Everything, for anyone who was relying on the old flat dependency list.
+all = [
+    "romatch_roicat[fused-local-corr,train]",
 ]
 
 [build-system]
