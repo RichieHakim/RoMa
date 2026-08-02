@@ -8,13 +8,16 @@ authors = [
 ]
 requires-python = ">=3.9"
 dependencies = [
-    "albumentations",
     "einops",
     "h5py",
     "kornia",
     "loguru",
     "matplotlib",
-    "opencv-python",
+    ## Every opencv distribution unpacks the same cv2/cv2.abi3.so, so installing
+    ## two of them leaves whichever pip wrote last. ROICaT asks for the contrib
+    ## headless build; asking for the same one here means the resolver sees one
+    ## package instead of two. requirements.txt already names this build.
+    "opencv-contrib-python-headless",
     "poselib>=2.0.4",
     "timm",
     "torch>=2.5.1",
