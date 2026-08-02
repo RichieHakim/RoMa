@@ -28,20 +28,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        ## Only labels GitHub still offers. A retired label does not fail the
+        ## job -- nothing ever picks it up, so the job sits queued and the whole
+        ## run never reaches a conclusion. windows-2019 was doing that here:
+        ## 48 jobs passed and 8 stayed pending forever.
         platform: [
           ubuntu-latest,
           ubuntu-24.04,
           ubuntu-22.04,
-          # ubuntu-20.04,
           windows-latest,
           windows-2022,
-          windows-2019,
           macos-latest,
           # macos-14,
           # macos-13,
-          # macos-12,
-          # macos-11.0,
-          # macos-10.15,
         ]
         python-version: [ 
           # "3.8",
